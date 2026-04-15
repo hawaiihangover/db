@@ -16,4 +16,3 @@ CREATE SCHEMA IF NOT EXISTS amazon;      -- Amazon listings, orders, settlements
 CREATE SCHEMA IF NOT EXISTS shopify;     -- Shopify stores, products, orders, customers
 CREATE SCHEMA IF NOT EXISTS shipping;    -- Carriers, shipments, Teapplix integration, returns
 CREATE SCHEMA IF NOT EXISTS import;      -- Staging tables for historical data ingestion
-CREATE SCHEMA IF NOT EXISTS recon;       -- Reconciliation between Teapplix and SkuVault

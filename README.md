@@ -16,7 +16,6 @@ The database is organized into **7 PostgreSQL schemas**:
 | `shopify` | Stores, products, variants, customers, orders, refunds, payouts |
 | `shipping` | Carriers, shipments, Teapplix integration |
 | `import` | Staging tables for historical data ingestion (SkuVault + Teapplix) |
-| `recon` | Reconciliation runs and discrepancy tracking |
 
 ---
 
@@ -98,15 +97,6 @@ The database is organized into **7 PostgreSQL schemas**:
 | `tpx_orders` | Teapplix order export staging |
 | `tpx_shipments` | Teapplix shipment export staging |
 
-### `recon` schema
-| Table | Description |
-|-------|-------------|
-| `reconciliation_runs` | Reconciliation job metadata |
-| `inventory_discrepancies` | Local stock vs. SkuVault variances |
-| `order_discrepancies` | Core orders vs. Teapplix order data |
-| `shipment_discrepancies` | Local shipments vs. Teapplix shipment data |
-| `financial_discrepancies` | Amazon settlements vs. order totals |
-
 ---
 
 ## Views
@@ -118,7 +108,6 @@ The database is organized into **7 PostgreSQL schemas**:
 | `v_kit_components` | `core` | Kit SKU to component SKU explosion |
 | `v_product_sales_summary` | `core` | Units sold and gross profit by product + channel |
 | `v_listings_summary` | `amazon` | Active Amazon listings with margin % |
-| `v_open_discrepancies` | `recon` | All unresolved reconciliation discrepancies |
 | `v_queue_status` | `import` | ETL import queue counts by staging table |
 
 ---
@@ -135,7 +124,6 @@ psql -U <user> -d <database> -f migrations/004_amazon_schema.sql
 psql -U <user> -d <database> -f migrations/005_shopify_schema.sql
 psql -U <user> -d <database> -f migrations/006_shipping_schema.sql
 psql -U <user> -d <database> -f migrations/007_import_schema.sql
-psql -U <user> -d <database> -f migrations/008_reconciliation_schema.sql
 psql -U <user> -d <database> -f migrations/009_triggers_indexes_views.sql
 ```
 
@@ -156,7 +144,7 @@ for f in migrations/00*.sql; do psql -U <user> -d <database> -f "$f"; done
 - **Kit architecture** — `core.kits` maps kit SKUs to component SKUs; inventory deductions operate at the component level
 - **Snapshot denormalization** — Shipping addresses on orders and shipments are stored as columns (not FK references) for legal immutability
 - **Staged imports** — All raw data lands in `import.*` staging tables first; ETL processes rows idempotently using `import_status`
-- **Reconciliation as a feature** — `recon.*` tables treat discrepancy resolution as a first-class workflow with status tracking
+- **Reconciliation in code** — Reconciliation is handled as queries/reports against `import.*` and `core.*`/`inventory.*` tables rather than a separate schema
 - **NUMERIC for money** — All financial columns use `NUMERIC(12,4)` or `NUMERIC(14,4)`; never FLOAT
 - **TIMESTAMPTZ everywhere** — All timestamps stored in UTC
 

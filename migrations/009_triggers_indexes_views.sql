@@ -156,54 +156,6 @@ JOIN amazon.accounts    ac ON ac.id = l.account_id
 LEFT JOIN core.products p  ON p.id  = l.product_id
 WHERE l.status = 'active';
 
--- ── Open reconciliation discrepancies (all types, for dashboard) ─────────────
-CREATE OR REPLACE VIEW recon.v_open_discrepancies AS
-SELECT
-    'inventory'             AS domain,
-    run_id::TEXT,
-    sku                     AS reference_key,
-    discrepancy_type,
-    resolution_status,
-    created_at
-FROM recon.inventory_discrepancies
-WHERE resolution_status = 'open'
-
-UNION ALL
-
-SELECT
-    'order',
-    run_id::TEXT,
-    channel_order_id,
-    discrepancy_type,
-    resolution_status,
-    created_at
-FROM recon.order_discrepancies
-WHERE resolution_status = 'open'
-
-UNION ALL
-
-SELECT
-    'shipment',
-    run_id::TEXT,
-    COALESCE(channel_order_id, teapplix_id),
-    discrepancy_type,
-    resolution_status,
-    created_at
-FROM recon.shipment_discrepancies
-WHERE resolution_status = 'open'
-
-UNION ALL
-
-SELECT
-    'financial',
-    run_id::TEXT,
-    channel_order_id,
-    discrepancy_type,
-    resolution_status,
-    created_at
-FROM recon.financial_discrepancies
-WHERE resolution_status = 'open';
-
 -- ── Kit component explosion (what components make up each kit) ───────────────
 CREATE OR REPLACE VIEW core.v_kit_components AS
 SELECT
